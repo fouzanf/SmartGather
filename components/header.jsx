@@ -1,28 +1,116 @@
-import Image from 'next/image'
-import Link from 'next/link'
-import React from 'react'
+"use client";
+
+import {
+  SignInButton,
+  UserButton,
+} from "@clerk/nextjs";
+import Image from "next/image";
+import Link from "next/link";
+import React, { useState } from "react";
+import { Button } from "./ui/button";
+import { Authenticated, Unauthenticated } from "convex/react";
+import { BarLoader } from "react-spinners";
+import { useStoreUser } from "@/hooks/useStoreUserEffect";
+import { Building, Plus, Ticket } from "lucide-react";
 
 const Header = () => {
+  const { isLoading } = useStoreUser();
+
+  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
+
   return (
     <>
-      <nav className='fixed top-0 left-0 right-0 bg-background/80 backdrop-blur-xl z-20 border-b'>
-        <div className='max-w-7xl mx-auto px-6 flex items-center justify-between'>
-            {/* Logo */}
-            <Link href={"/"} className='flex items-center'>
-            <Image src="/smartgather.png" alt='SmartGather Logo' width={500} height={500} className='w-full h-20' priority />
+      <nav className="fixed top-0 left-0 right-0 bg-background/80 backdrop-blur-xl z-20 border-b">
+        <div className="max-w-7xl mx-auto px-6 flex items-center justify-between">
+          {/* Logo */}
+          <Link href={"/"} className="flex items-center">
+            <Image
+              src="/smartgather.png"
+              alt="SmartGather Logo"
+              width={500}
+              height={500}
+              className="w-full h-25"
+              priority
+            />
+          </Link>
+          {/* Search & Location - Desktop Only */}
 
-            </Link>
-            {/* Search & Location - Desktop Only */}
+          {/* Right side action */}
+          <div className="flex items-center">
+            <Button variant={"ghost"} size="sm" onClick={() => setShowUpgradeModal(true)}>
+              Pricing
+            </Button>
 
-            {/* Right side action */}
+            <Button variant="ghost" size="sm" asChild className={"mr-2"}>
+              <Link href="explore">Explore</Link>
+            </Button>
+
+            <Authenticated>
+              <Button size="sm" asChild className="flex gap-2 mr-4">
+                <Link href="/create-event">
+                <Plus className="w-4 h-4" />
+                <span className="hidden sm:inline">Create Event</span>
+                </Link>
+              </Button>
+
+              <UserButton>
+                <UserButton.MenuItems>
+
+                  <UserButton.Link
+                    label="My Tickets"
+                    labelIcon={<Ticket size={18} />}
+                    href="/my-tickets"
+                  />
+
+                  <UserButton.Link
+                    label="My Events"
+                    labelIcon={<Building size={16}/>}
+                    href="/my-events"
+                  />
+
+                  <UserButton.Action label="manageAccount" />
+
+                </UserButton.MenuItems>
+              </UserButton>
+            </Authenticated>
+
+            <Unauthenticated>
+              <SignInButton mode="modal">
+                <Button size="sm">Sign In</Button>
+              </SignInButton>
+            </Unauthenticated>
+          </div>
         </div>
 
         {/* Mobile Search & Location - Below Header */}
+
+        {/* Loader */}
+        {isLoading && (
+          <div className="absolute bottom-0 left-0 w-full">
+            <BarLoader width={"100%"} color="#a855f7" />
+          </div>
+        )}
       </nav>
 
       {/* Modals */}
-    </>
-  )
-}
+      {showUpgradeModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-black/50"
+            onClick={() => setShowUpgradeModal(false)}
+          />
 
-export default Header
+          <div className="bg-background border rounded p-6 z-10 w-full max-w-lg">
+            <h2 className="text-lg font-semibold">Pricing</h2>
+            <p className="mt-2 text-sm">Pricing information coming soon.</p>
+            <div className="mt-4 flex justify-end">
+              <Button onClick={() => setShowUpgradeModal(false)}>Close</Button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default Header;
